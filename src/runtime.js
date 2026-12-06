@@ -144,3 +144,4 @@ export function parseText(text, rule) {
     return value;
   });
 }
+export { segmentText, textSegment } from "./segments.js";

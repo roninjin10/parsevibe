@@ -1,0 +1,51 @@
+import { issue, segmentText, textSegment } from "parsevibe/runtime"
+import type { ParseError } from "parsevibe/runtime"
+
+const protectedJSON = '{"alg":"HS256","typ":"JWT"}'
+export brand ProtectedHeader = string where (s) => s === protectedJSON
+export brand Subject = string where (s) => /^[A-Za-z0-9_-]{1,64}$/.test(s)
+export brand Expiry = number where (n) => Number.isSafeInteger(n) && n >= 1 && n <= 253402300799
+export brand Signature = string where (s) => /^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$/.test(s) && s.length === 43
+
+export interface Token {
+  readonly header: ProtectedHeader
+  readonly sub: Subject
+  readonly exp: Expiry
+  readonly signature: Signature
+}
+
+function claimsJSON(sub: Subject, exp: Expiry) {
+  return '{"sub":"' + sub + '","exp":' + exp + '}'
+}
+
+// All callers supply the comparison time in whole Unix seconds.
+function active(exp: number, now: number) {
+  return Number.isSafeInteger(now) && now >= 0 && exp > now
+}
+
+export effect function decodeBearer(raw: string, now: number): Token!ParseError {
+  if (typeof raw !== "string") throw issue("RefinementFailed", 0, "expected bearer text")
+  if (raw.length > 4096) throw issue("BoundsExceeded", 0, "token exceeds 4096 characters")
+  if (!raw.startsWith("Bearer ")) throw issue("RefinementFailed", 0, "Bearer scheme")
+  const parts = raw.slice(7).split(".")
+  if (parts.length !== 3) throw issue("RefinementFailed", 7, "expected three segments")
+  const headerText = try segmentText(parts[0], 7)
+  const header = ProtectedHeader(headerText) catch effect () => { throw issue("RefinementFailed", 7, "protected header") }
+  const signature = Signature(parts[2]) catch effect () => { throw issue("RefinementFailed", raw.length - parts[2].length, "HS256 signature encoding") }
+  const offset = 8 + parts[0].length
+  const claims = try segmentText(parts[1], offset)
+  const obj: unknown = try Effect.try({ try: () => JSON.parse(claims), catch: () => issue("RefinementFailed", offset, "claims JSON") })
+  if (typeof obj !== "object" || obj === null || !("sub" in obj) || typeof obj.sub !== "string" ||
+      !("exp" in obj) || typeof obj.exp !== "number") throw issue("RefinementFailed", offset, "claims shape")
+  const sub = Subject(obj.sub) catch effect () => { throw issue("RefinementFailed", offset, "subject") }
+  const exp = Expiry(obj.exp) catch effect () => { throw issue("BoundsExceeded", offset, "expiry") }
+  if (claims !== claimsJSON(sub, exp)) throw issue("RefinementFailed", offset, "noncanonical claims JSON")
+  if (!active(exp, now)) throw issue("RefinementFailed", offset, "expired token or invalid clock")
+  return { header, sub, exp, signature }
+}
+
+export effect function encodeBearer(token: Token, now: number): string!ParseError {
+  if (!ProtectedHeader.is(token.header) || !Subject.is(token.sub) || !Expiry.is(token.exp) ||
+      !Signature.is(token.signature) || !active(token.exp, now)) throw issue("RefinementFailed", 0, "invalid token")
+  return "Bearer " + textSegment(token.header) + "." + textSegment(claimsJSON(token.sub, token.exp)) + "." + token.signature
+}

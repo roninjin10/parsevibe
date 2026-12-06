@@ -30,3 +30,6 @@ export interface Cursor {
   integer(): Effect.Effect<number, ParseError>;
 }
 export function parseText<T>(text: string, rule: (cursor: Cursor, depth: number) => Effect.Effect<T, ParseError>): Effect.Effect<T, ParseError>;
+export function segmentText(segment: string, offset: number): Effect.Effect<string, ParseError>;
+/** @throws {never} */
+export function textSegment(text: string): string;
