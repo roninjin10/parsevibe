@@ -1,0 +1,12 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "module": "NodeNext",
+    "target": "ES2023",
+    "noEmit": true,
+    "skipLibCheck": true
+  },
+  "files": [
+    "consumer.ts"
+  ]
+}
