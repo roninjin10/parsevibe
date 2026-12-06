@@ -1,0 +1,38 @@
+{
+  "name": "parsevibe",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Line-preserving binary codecs and stack-safe recursive grammars on VibeLang",
+  "repository": "github:roninjin10/parsevibe",
+  "engines": {
+    "node": ">=24"
+  },
+  "bin": {
+    "parsevibe": "./bin/parsevibe.mjs"
+  },
+  "exports": {
+    "./lower": "./src/lower.mjs",
+    "./runtime": {
+      "types": "./src/runtime.d.ts",
+      "default": "./src/runtime.js"
+    }
+  },
+  "files": [
+    "bin",
+    "src",
+    "docs/language.md",
+    "examples",
+    "SKILL.md"
+  ],
+  "scripts": {
+    "check": "node bin/parsevibe.mjs check examples/*.parse",
+    "build": "node bin/parsevibe.mjs build examples/*.parse",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "effect": "4.2.0",
+    "vibelang": "0.0.16",
+    "vibelang-runtime": "0.0.16",
+    "typescript": "6.0.3"
+  }
+}

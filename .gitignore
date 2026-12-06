@@ -1,0 +1,4 @@
+node_modules/
+dist/
+.parsevibe/
+*.d.vibe.ts
