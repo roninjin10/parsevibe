@@ -1,0 +1,31 @@
+grammar Config {
+  maxDepth 12000;
+  ast Entry<A> { Pair { key: string; value: A } }
+  ast Node {
+    Number { value: number }
+    Ident { name: string }
+    List { items: readonly Node[] }
+    Call { callee: string; args: readonly Node[] }
+    Map { entries: readonly Entry<Node>[] }
+  }
+  rule Expr -> Node {
+    case n:Integer { return Node.Number({ value: n }) }
+    case name:Identifier { return Node.Ident({ name }) }
+    case "(" items:Expr* ")" { return Node.List({ items }) }
+    case "[" callee:Identifier args:Expr* "]" { return Node.Call({ callee, args }) }
+    case "{" entries:Pair* "}" { return Node.Map({ entries }) }
+  }
+  rule Pair -> Entry<Node> {
+    case key:Identifier ":" value:Expr { return Entry.Pair({ key, value }) }
+  }
+}
+
+export function childCount(node: Node): number {
+  return match (node) {
+    when { _tag: "Number" }: 0;
+    when { _tag: "Ident" }: 0;
+    when { _tag: "List", let items }: items.length;
+    when { _tag: "Call", let args }: args.length;
+    when { _tag: "Map", let entries }: entries.length;
+  }
+}

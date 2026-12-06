@@ -1,0 +1,23 @@
+// Test-only parser with one incorrect derived field.
+protocol Label {
+  maxBytes 264;
+  frame Record {
+    magic 0x50 0x56 0x49 0x42;
+    length: u8 where 1..255;
+    payload: bytes[length];
+  }
+}
+
+effect function labelLength(bytes: Uint8Array) {
+  const record = try Label.Record.decode(bytes)
+  return record.payload.length + 1
+}
+
+const Byte = Schema.Int.check(Schema.isBetween({ minimum: 0, maximum: 255 }))
+fuzz labelLaw = {
+  input: Schema.Array(Byte),
+  property: effect (sample: readonly number[]) => {
+    const result = try Effect.result(labelLength(Uint8Array.from(sample)))
+    return Result.isFailure(result) || result.success === sample.length - 5
+  }
+}
