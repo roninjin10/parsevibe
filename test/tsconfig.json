@@ -3,8 +3,7 @@
     "strict": true,
     "module": "NodeNext",
     "target": "ES2023",
-    "noEmit": true,
-    "skipLibCheck": true
+    "noEmit": true
   },
   "files": [
     "consumer.ts"

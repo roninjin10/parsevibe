@@ -22,3 +22,23 @@ for (const [code,source] of [
   ["PR1004","protocol P { maxBytes 8; frame F { a:u8; a:u16 } }"],
   ["PR1005","grammar G {maxDepth -1}"], ["PR1006","protocol P {frame A {magic 0x100}}"],
 ]) test(code,()=>assert.equal(compile(source).diagnostics[0]?.code,code));
+
+test("syntax-like text inside a regex, interpolated template, string and nested comment stays intact",()=>{
+  const prefix = [
+    "if (ready) /protocol Fake {/.test(input);",
+    'const ratio = a / b;',
+    'const template = `text ${ { value: "}" }.value } grammar False { `;',
+    'const sample = "fuzz target = 0";',
+    '/* protocol X { */'
+  ].join("\n");
+  const m = compile(prefix+"\nprotocol P {maxBytes 4; frame H {x:u8}}");
+  assert.deepEqual(m.diagnostics,[]);
+  assert.ok(m.code.startsWith(prefix+"\n"));
+  assert.match(m.code,/export const P/);
+});
+test("nullable-prefix recursion and non-progressing repeats are rejected",()=>{
+  const bad = 'grammar G { rule Empty -> number { case {return 0} } rule X -> number { case Empty X {return 1} } }';
+  assert.equal(compile(bad).diagnostics[0].code,"PR1001");
+  const repeat = 'grammar G { rule X -> number { case E* {return 1} } rule E -> number { case {return 0} } }';
+  assert.equal(compile(repeat).diagnostics[0].code,"PR1007");
+});

@@ -15,7 +15,22 @@ export function lex(source) {
   const scanner = ts.createScanner(ts.ScriptTarget.Latest, true, ts.LanguageVariant.Standard, source);
   const tokens = [], templates = [];
   let braces = 0, line = 1, bol = 0, counted = 0;
-  let previous = "";
+  let previous = "", regexStarts;
+  function isRegex(start) {
+    // TypeScript resolves division versus a regex from the enclosing statement.
+    // Consult its parser for ambiguous slashes (e.g. after a control-flow head).
+    if (!regexStarts) {
+      regexStarts = new Set();
+      const file = ts.createSourceFile("module.ts", source, ts.ScriptTarget.Latest, false, ts.ScriptKind.TS);
+      const todo = [file];
+      while (todo.length) {
+        const node = todo.pop();
+        if (ts.isRegularExpressionLiteral(node)) regexStarts.add(node.getStart(file));
+        else ts.forEachChild(node, child => { todo.push(child); });
+      }
+    }
+    return regexStarts.has(start);
+  }
   while (true) {
     let kind = scanner.scan();
     const start = scanner.getTokenPos();
@@ -25,7 +40,7 @@ export function lex(source) {
     } else if (kind === K.TemplateHead) templates.push(braces);
     else if (kind === K.OpenBraceToken) braces++;
     else if (kind === K.CloseBraceToken) braces--;
-    else if ((kind === K.SlashToken || kind === K.SlashEqualsToken) && /^(?:|=|return|throw|case|=>|\(|\[|\{|,|:|;|!|&&|\|\||\?)$/.test(previous)) {
+    else if ((kind === K.SlashToken || kind === K.SlashEqualsToken) && (/^(?:|=|return|throw|case|=>|\(|\[|\{|,|:|;|!|&&|\|\||\?)$/.test(previous) || isRegex(start))) {
       kind = scanner.reScanSlashToken();
     }
     while (counted < start) {

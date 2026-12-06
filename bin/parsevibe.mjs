@@ -39,13 +39,12 @@ function compile(mods, emit) {
     if (run.status !== 0) throw Error(output.trim() || "vibe exited with "+(run.signal??run.status));
     if (output.trim()) process.stderr.write(output);
     if (emit) {
+      fs.cpSync(join(work,"out"),"dist",{recursive:true});
       for (const mod of mods) {
-        const base = join(work,"out",mod.path), dest = join("dist",mod.path);
+        const dest = join("dist",mod.path);
         fs.mkdirSync(dirname(dest),{recursive:true});
-        fs.copyFileSync(base+".js",dest+".js");
-        fs.copyFileSync(base+".d.ts",dest+".d.ts");
         const sidecar = join(work,"sidecars",mod.path+".d.vibe.ts");
-        fs.copyFileSync(fs.existsSync(sidecar)?sidecar:base+".d.ts",dest+".d.vibe.ts");
+        fs.copyFileSync(sidecar,dest+".d.vibe.ts");
       }
     }
   } finally {

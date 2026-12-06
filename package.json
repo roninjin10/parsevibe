@@ -27,12 +27,14 @@
   "scripts": {
     "check": "node bin/parsevibe.mjs check examples/*.parse",
     "build": "node bin/parsevibe.mjs build examples/*.parse",
-    "test": "node --test test/*.test.mjs"
+    "test": "node --test test/*.test.mjs",
+    "pretest": "npm run check && npm run build && tsc -p test/tsconfig.json",
+    "test:package": "bash test/package.sh"
   },
   "dependencies": {
     "effect": "4.2.0",
+    "typescript": "6.0.3",
     "vibelang": "0.0.16",
-    "vibelang-runtime": "0.0.16",
-    "typescript": "6.0.3"
+    "vibelang-runtime": "0.0.16"
   }
 }
