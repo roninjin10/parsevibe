@@ -1,0 +1,78 @@
+v24.22.2
+VibeLang 0.0.16 (TypeScript 7.1.0-dev)
+
+> parsevibe@0.1.0 pretest
+> npm run check && npm run build && tsc -p test/tsconfig.json
+
+
+> parsevibe@0.1.0 check
+> node bin/parsevibe.mjs check examples/*.parse
+
+
+> parsevibe@0.1.0 build
+> node bin/parsevibe.mjs build examples/*.parse
+
+
+> parsevibe@0.1.0 test
+> node --test test/*.test.mjs
+
+{"malformed":60000,"typed":{"wire":{"InvalidMagic":3334,"RefinementFailed":6667,"BoundsExceeded":3333,"TruncatedInput":3333,"TrailingBytes":3333},"config":{"TruncatedInput":6667,"UnexpectedToken":10000,"TrailingBytes":3333},"auth":{"RefinementFailed":17500,"BoundsExceeded":2500}},"uncaught":0}
+{"target":"arbitraryWire","result":"Passed","stats":{"seed":1,"executions":20000,"discards":0,"corpus":31,"features":{"structural":21,"causes":1,"observations":5},"regressions":0,"stale":0,"stoppedBy":"Executions"},"findings":[]}
+{"target":"validWire","result":"Passed","stats":{"seed":1,"executions":20000,"discards":0,"corpus":10,"features":{"observations":6,"structural":20,"causes":1},"regressions":0,"stale":0,"stoppedBy":"Executions"},"findings":[]}
+{"target":"labelLaw","result":"Falsified","stats":{"seed":1,"executions":53560,"discards":0,"corpus":31,"features":{"structural":21,"causes":1,"observations":6},"regressions":0,"stale":0,"stoppedBy":"Findings"},"findings":[{"signature":"ReturnedFalse","execution":53560,"initialInput":[80,86,73,66,1,232],"input":[80,86,73,66,1,0],"shrinks":1,"replay":"fuzz1:WzYsMyxmYWxzZSw0MDYwNjIyOTQxLCJIcTdDSklRdFhxTXJoZEw5VEVjMlVDdUYwdjE1czF0V3BCX1ludW1DNzBrQ241V01tVDJaUXZlRFVDcHVVVUFLT1FWck1Ea2lVb3d6aktfbyIsNzQwNDUyMjQsIiIsWzQzXSwiUmV0dXJuZWRGYWxzZSJd"}]}
+{"target":"labelLaw","result":"Falsified","stats":{"seed":"replay","executions":1,"discards":0,"corpus":0,"features":{},"regressions":0,"stale":0,"stoppedBy":"Replay"},"findings":[{"signature":"ReturnedFalse","execution":1,"initialInput":[80,86,73,66,1,232],"input":[80,86,73,66,1,0],"shrinks":1,"replay":"fuzz1:WzYsMyxmYWxzZSw0MDYwNjIyOTQxLCJIcTdDSklRdFhxTXJoZEw5VEVjMlVDdUYwdjE1czF0V3BCX1ludW1DNzBrQ241V01tVDJaUXZlRFVDcHVVVUFLT1FWck1Ea2lVb3d6aktfbyIsNzQwNDUyMjQsIiIsWzQzXSwiUmV0dXJuZWRGYWxzZSJd"}]}
+✔ canonical token round trip and strict claims checks (4.45519ms)
+✔ 60,000 deterministically malformed byte and text inputs return typed failures (1162.0713ms)
+✔ Experimental.Fuzz searches arbitrary buffers and checks 20,000 valid frame round trips (2145.851392ms)
+✔ feedback reaches the planted four-byte label bug, shrinks and replays in a fresh process (3158.107781ms)
+✔ preserves ordinary Vibe, comments, strings, CRLF and copied spans (3.81087ms)
+✔ PR1001 (0.71386ms)
+✔ PR1002 (0.54167ms)
+✔ PR1003 (0.4924ms)
+✔ PR1004 (0.21767ms)
+✔ PR1005 (0.13115ms)
+✔ PR1006 (0.28716ms)
+✔ syntax-like text inside a regex, interpolated template, string and nested comment stays intact (9.965709ms)
+✔ nullable-prefix recursion and non-progressing repeats are rejected (1.09469ms)
+✔ PR1001 on the source line of left (269.069033ms)
+✔ PR1001 on the source line of direct (296.204983ms)
+✔ PR1002 on the source line of length (269.543134ms)
+✔ PR1002 on the source line of length-type (304.772742ms)
+✔ PR1003 on the source line of rule (296.440972ms)
+✔ PR1003 on the source line of frame (272.360533ms)
+✔ PR1004 on the source line of duplicate (295.433263ms)
+✔ PR1004 on the source line of duplicate-rule (276.399974ms)
+✔ PR1004 on the source line of duplicate-frame (285.853382ms)
+✔ PR1005 on the source line of bounds (267.058344ms)
+✔ PR1005 on the source line of depth (269.397014ms)
+✔ PR1006 on the source line of magic (294.291533ms)
+✔ EK0401 on the source line of throw (679.534909ms)
+✔ EK0403 on the source line of json (671.43499ms)
+✔ EK4701 on the source line of match (719.544067ms)
+✔ TS2322 on the source line of body (641.553271ms)
+✔ big canonical wire order and bounded reads (3.26295ms)
+✔ little canonical wire order and bounded reads (0.59944ms)
+{"node":"v24.22.2","js":"RangeError: Maximum call stack size exceeded","compiledDepth":10000,"leaf":7}
+✔ plain and compiled parsers agree on shallow inputs of all five AST variants (3.77671ms)
+✔ 10,000 nested lists on the unmodified Node stack (184.914089ms)
+✔ canonical fixture agrees with independent wire bytes and owns its decoded payload (3.00583ms)
+✔ nested frames share the outer budget and checksum only their own prefix (0.66887ms)
+ℹ tests 35
+ℹ suites 0
+ℹ pass 35
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6796.029805
+
+> parsevibe@0.1.0 test:package
+> bash test/package.sh
+
+
+added 14 packages in 4s
+npm warn install-scripts 1 package has install scripts not yet covered by allowScripts:
+npm warn install-scripts   dprint@0.64.3 (postinstall: node ./install.cjs)
+npm warn install-scripts
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+Installed tarball: CLI, runtime, imported TS module, layout, graph, sidecars and stock TypeScript consumer passed.

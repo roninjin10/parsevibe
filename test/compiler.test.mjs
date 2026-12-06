@@ -1,44 +1,61 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {lower} from "../src/lower.mjs";
-const compile = source => lower({fileName:"test.parse",source});
+import { lower } from "../src/lower.mjs";
+const compile = (source) => lower({ fileName: "test.parse", source });
 test("preserves ordinary Vibe, comments, strings, CRLF and copied spans", () => {
-  const source = ['const grammar = "protocol X {";', 'const rx = /[{}]/;', '/* grammar Nope { */',
-    'grammar Tree {', '  ast Node { Leaf { value: number } }',
-    '  rule Expr -> Node { case n:Integer { return Node.Leaf({value:n}) } }', '}'].join("\r\n");
+  const source = [
+    'const grammar = "protocol X {";',
+    "const rx = /[{}]/;",
+    "/* grammar Nope { */",
+    "grammar Tree {",
+    "  ast Node { Leaf { value: number } }",
+    "  rule Expr -> Node { case n:Integer { return Node.Leaf({value:n}) } }",
+    "}",
+  ].join("\r\n");
   const m = compile(source);
-  assert.deepEqual(m.diagnostics,[]);
-  assert.equal(m.code.split("\r\n").length,7);
-  const a = source.split("\r\n"), b = m.code.split("\r\n");
-  for (const {source:s,lowered:l} of m.segments) {
-    assert.equal(a[s.line-1].slice(s.column-1,s.column-1+s.length),b[l.line-1].slice(l.column-1,l.column-1+l.length));
+  assert.deepEqual(m.diagnostics, []);
+  assert.equal(m.code.split("\r\n").length, 7);
+  const a = source.split("\r\n"),
+    b = m.code.split("\r\n");
+  for (const { source: s, lowered: l } of m.segments) {
+    assert.equal(
+      a[s.line - 1].slice(s.column - 1, s.column - 1 + s.length),
+      b[l.line - 1].slice(l.column - 1, l.column - 1 + l.length),
+    );
   }
-  assert.match(m.code,/export data Node/);
+  assert.match(m.code, /export data Node/);
 });
-for (const [code,source] of [
-  ["PR1001","grammar G { rule A -> number { case B {return 1} } rule B -> number { case A {return 2} } }"],
-  ["PR1002","protocol P { maxBytes 8; frame F { p:bytes[len] } }"],
-  ["PR1003","grammar G { rule A -> number { case B {return 1} } }"],
-  ["PR1004","protocol P { maxBytes 8; frame F { a:u8; a:u16 } }"],
-  ["PR1005","grammar G {maxDepth -1}"], ["PR1006","protocol P {frame A {magic 0x100}}"],
-]) test(code,()=>assert.equal(compile(source).diagnostics[0]?.code,code));
+for (const [code, source] of [
+  [
+    "PR1001",
+    "grammar G { rule A -> number { case B {return 1} } rule B -> number { case A {return 2} } }",
+  ],
+  ["PR1002", "protocol P { maxBytes 8; frame F { p:bytes[len] } }"],
+  ["PR1003", "grammar G { rule A -> number { case B {return 1} } }"],
+  ["PR1004", "protocol P { maxBytes 8; frame F { a:u8; a:u16 } }"],
+  ["PR1005", "grammar G {maxDepth -1}"],
+  ["PR1006", "protocol P {frame A {magic 0x100}}"],
+])
+  test(code, () => assert.equal(compile(source).diagnostics[0]?.code, code));
 
-test("syntax-like text inside a regex, interpolated template, string and nested comment stays intact",()=>{
+test("syntax-like text inside a regex, interpolated template, string and nested comment stays intact", () => {
   const prefix = [
     "if (ready) /protocol Fake {/.test(input);",
-    'const ratio = a / b;',
+    "const ratio = a / b;",
     'const template = `text ${ { value: "}" }.value } grammar False { `;',
     'const sample = "fuzz target = 0";',
-    '/* protocol X { */'
+    "/* protocol X { */",
   ].join("\n");
-  const m = compile(prefix+"\nprotocol P {maxBytes 4; frame H {x:u8}}");
-  assert.deepEqual(m.diagnostics,[]);
-  assert.ok(m.code.startsWith(prefix+"\n"));
-  assert.match(m.code,/export const P/);
+  const m = compile(prefix + "\nprotocol P {maxBytes 4; frame H {x:u8}}");
+  assert.deepEqual(m.diagnostics, []);
+  assert.ok(m.code.startsWith(prefix + "\n"));
+  assert.match(m.code, /export const P/);
 });
-test("nullable-prefix recursion and non-progressing repeats are rejected",()=>{
-  const bad = 'grammar G { rule Empty -> number { case {return 0} } rule X -> number { case Empty X {return 1} } }';
-  assert.equal(compile(bad).diagnostics[0].code,"PR1001");
-  const repeat = 'grammar G { rule X -> number { case E* {return 1} } rule E -> number { case {return 0} } }';
-  assert.equal(compile(repeat).diagnostics[0].code,"PR1007");
+test("nullable-prefix recursion and non-progressing repeats are rejected", () => {
+  const bad =
+    "grammar G { rule Empty -> number { case {return 0} } rule X -> number { case Empty X {return 1} } }";
+  assert.equal(compile(bad).diagnostics[0].code, "PR1001");
+  const repeat =
+    "grammar G { rule X -> number { case E* {return 1} } rule E -> number { case {return 0} } }";
+  assert.equal(compile(repeat).diagnostics[0].code, "PR1007");
 });
