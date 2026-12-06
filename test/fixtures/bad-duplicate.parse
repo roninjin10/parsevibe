@@ -1,0 +1,7 @@
+protocol Bad {
+ maxBytes 10
+ frame Record {
+  len: u8
+  len: u16
+ }
+}

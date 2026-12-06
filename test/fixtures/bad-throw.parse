@@ -1,0 +1,4 @@
+// Plain functions must declare a typed Effect boundary.
+export function unsafe() {
+  throw new Error("silent")
+}

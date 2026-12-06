@@ -1,0 +1,5 @@
+grammar Bad {
+ rule Expr -> number {
+   case Missing { return 1 }
+ }
+}

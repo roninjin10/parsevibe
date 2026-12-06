@@ -1,0 +1,7 @@
+grammar Choices {
+ ast Choice { A; B }
+ rule Pick -> Choice { case "a" { return Choice.A() } case "b" { return Choice.B() } }
+}
+export function label(value: Choice) {
+  return match (value) { when { _tag: "A" }: "a"; }
+}

@@ -1,0 +1,4 @@
+grammar Bad {
+ maxDepth -1
+ rule E -> number { case n:Integer {return n} }
+}

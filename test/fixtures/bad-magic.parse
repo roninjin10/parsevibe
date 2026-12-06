@@ -1,0 +1,6 @@
+protocol Bad {
+ maxBytes 10
+ frame Bad {
+  magic 0x100
+ }
+}

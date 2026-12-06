@@ -1,0 +1,6 @@
+grammar Numbers {
+ ast Num { N { value: number } }
+ rule Expr -> Num {
+   case n:Integer { return Num.N({ value: "oops" }) }
+ }
+}

@@ -1,0 +1,4 @@
+protocol Bad {
+ maxBytes 0
+ frame F { n:u8 }
+}

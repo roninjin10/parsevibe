@@ -1,0 +1,4 @@
+grammar Bad {
+ rule A -> number { case "x" {return 0} }
+ rule A -> number { case "y" {return 1} }
+}

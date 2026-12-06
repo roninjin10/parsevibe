@@ -1,0 +1,4 @@
+grammar Bad {
+  rule Expr -> number { case Term { return 0 } }
+  rule Term -> number { case Expr { return 1 } }
+}

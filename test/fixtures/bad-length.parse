@@ -1,0 +1,6 @@
+protocol Bad {
+ maxBytes 10
+ frame Record {
+   payload: bytes[missing]
+ }
+}
