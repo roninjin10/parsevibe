@@ -1,6 +1,6 @@
 # ParseVibe
 
-ParseVibe compiles `.parse` modules into JavaScript, TypeScript declarations and Vibe sidecars. Declare a wire layout once to get a checked encoder and decoder. Declare a recursive grammar to get a typed Effect parser. Functions, brands, semantic actions and pattern matches use ordinary VibeLang 0.0.16 and Effect 4.2.0.
+ParseVibe compiles `.parse` modules into JavaScript, TypeScript declarations and Vibe sidecars. Declare a wire layout once to get a checked encoder and decoder. Declare a recursive grammar to get a typed Effect parser. Functions, brands, semantic actions and pattern matches use ordinary VibeLang 0.0.16 and Effect 4.2.1.
 
 ## A wire frame
 
@@ -35,7 +35,7 @@ const program = Effect.gen(function* () {
 
 ## Reproduce the checks
 
-Use Node 24 in a Cloudflare sandbox. Run the following from the repository root.
+Use Node 26.15.1 in a Cloudflare sandbox. Run the following from the repository root.
 
 ```sh
 npm ci

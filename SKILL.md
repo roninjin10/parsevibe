@@ -5,7 +5,7 @@ description: Write, check and fuzz .parse wire codecs, recursive config grammars
 
 # ParseVibe
 
-Start with the closest parser in `examples/`. Use a Node 24 ESM project and the installed `parsevibe` bin, or `node bin/parsevibe.mjs` from this checkout. Keep compilation and verification in the project’s Cloudflare sandbox.
+Start with the closest parser in `examples/`. Use a Node 26.15.1 ESM project and the installed `parsevibe` bin, or `node bin/parsevibe.mjs` from this checkout. Keep compilation and verification in the project’s Cloudflare sandbox.
 
 1. Give each protocol a total byte budget. Choose endianness from the protocol specification. Declare length fields before payloads, spell integer widths explicitly and name the checksum algorithm. Supply the logical fields to `encode` and consume the typed failure of either codec.
 2. In a grammar, put the entry rule first. Put consuming terminals before recursive references on every cycle, give repetitions distinct delimiters and choose a depth limit for the application. Return a declared AST variant from each action. Use generic `ast` types for reusable nodes and exhaustive Vibe `match` for consumers.
