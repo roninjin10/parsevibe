@@ -33,3 +33,10 @@ for (const endian of ["big", "little"])
         "TruncatedInput",
       );
   });
+
+test("decoded byte fields are copied from the input buffer", () => {
+  const input = Uint8Array.of(0, 2, 9, 11, 22);
+  const decoded = Effect.runSync(codec("big").decode(input));
+  input[2] = 0;
+  assert.deepEqual([...decoded.data], [9, 11]);
+});
