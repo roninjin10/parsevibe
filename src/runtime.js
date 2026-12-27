@@ -140,7 +140,7 @@ export function frame(spec, name) {
 export class Cursor {
   constructor(text) {
     this.text = text;
-    this.lexer = /\s+|[A-Za-z_][A-Za-z_0-9-]*|-?[0-9]+|[\s\S]/gy;
+    this.lexer = /\s+|[A-Za-z_][A-Za-z_0-9-]*|-?[0-9]+|[\s\S]/guy;
     this.advance();
   }
   advance() {

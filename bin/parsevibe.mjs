@@ -66,7 +66,8 @@ function compile(mods, emit) {
     const output = (run.stdout + run.stderr).replace(
       /([^\n]*?\.parse)\.vibe\((\d+),(\d+)\)/g,
       (full, path, l, c) => {
-        const mod = mods.find((m) => path.endsWith(m.path));
+        const file = resolve(path.trim());
+        const mod = mods.find((m) => resolve(m.path) === file);
         return (
           path + "(" + l + "," + (mod ? sourceColumn(mod, +l, +c) : c) + ")"
         );

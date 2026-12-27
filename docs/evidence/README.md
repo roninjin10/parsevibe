@@ -2,6 +2,8 @@
 
 The sandbox transcript records the Node and Vibe versions, pass counts, malformed-input error tags, initial and shrunk fuzz inputs, replay token, and the reference parser's exception. The installed-package test uses a fresh ESM directory and stock TypeScript. [Verification transcript](verification.txt)
 
+The recorded run used Node 26.15.1 in Cloudflare with npm lifecycle scripts disabled during installation. The hosted CI workflow runs the same test suites on Node 26.15.1.
+
 | Assertion | Executable evidence |
 | --- | --- |
 | 10,000 list nodes, exact leaf, typed truncation and depth guard | [Stack comparison](../../test/stack.test.mjs) |
@@ -13,9 +15,11 @@ The sandbox transcript records the Node and Vibe versions, pass counts, malforme
 
 ## Running CI
 
-GitHub Actions runs the compiler, stack and fuzz proofs, declaration check and installed-package test on a disposable Cloudflare runner. Each run publishes its transcript as the `parsevibe-verification` artifact. [Workflow](../../.github/workflows/ci.yml) · [GitHub Actions runs](https://github.com/roninjin10/parsevibe/actions/workflows/ci.yml)
+GitHub Actions runs the compiler, stack and fuzz proofs, declaration check and installed-package test on a GitHub-hosted `ubuntu-latest` runner. Each run publishes its transcript as the `parsevibe-verification` artifact. [Workflow](../../.github/workflows/ci.yml) · [GitHub Actions runs](https://github.com/roninjin10/parsevibe/actions/workflows/ci.yml)
 
-A push or pull request queues a job with the `parsevibe-cloudflare` label. From a controller with `gh`, `cfbox` and runner-registration access, launch one runner per queued job:
+A push to `main`, a pull request or a manual dispatch starts a run without any runner setup.
+
+The repository also contains a launcher for a single-job Cloudflare runner labelled `parsevibe-cloudflare`. The current workflow does not select that label, so CI jobs are not routed to it. For a job that does select the label, use a controller with `gh`, `cfbox` and runner-registration access:
 
 ```sh
 bash ci/cloudflare-runner.sh

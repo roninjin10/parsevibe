@@ -62,7 +62,7 @@ export function lex(source) {
     else if (kind === K.CloseBraceToken) braces--;
     else if (
       (kind === K.SlashToken || kind === K.SlashEqualsToken) &&
-      (/^(?:|=|return|throw|case|=>|\(|\[|\{|,|:|;|!|&&|\|\||\?)$/.test(
+      (/^(?:|=|return|throw|case|=>|\(|\[|\{|,|:|;|&&|\|\||\?)$/.test(
         previous,
       ) ||
         isRegex(start))

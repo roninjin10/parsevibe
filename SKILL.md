@@ -14,4 +14,4 @@ Start with the closest parser in `examples/`. Use a Node 26.15.1 ESM project and
 5. Define deterministic fuzz targets with `{ input, property }`. Exercise arbitrary input and a separately generated valid-value round trip. Use `Effect.result` to handle expected rejections. Preserve the minimized input and replay token with its seed and tool versions.
 6. Run `parsevibe build file.parse` and import the generated `.parse.js` from TypeScript. From this checkout, `npm test` runs compiler, stack and fuzz proofs and `npm run test:package` checks an installed tarball.
 
-Read the [language reference](docs/language.md) for production syntax and diagnostics. The [evidence](docs/evidence/README.md) records the positive and negative verification cases.
+Read the [language reference](docs/language.md) for production syntax and diagnostics. The [evidence](https://github.com/roninjin10/parsevibe/blob/main/docs/evidence/README.md) records the positive and negative verification cases.

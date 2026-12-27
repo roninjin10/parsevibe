@@ -163,6 +163,8 @@ export function grammar(r, start, name) {
       r.need("-");
       r.need(">");
       const retStart = r.token;
+      if (r.word === "{")
+        reject(retStart, "PR1000", "Expected a rule return type");
       while (r.word !== "{") r.next();
       const retEnd = r.tokens[r.i - 1],
         body = r.need("{");

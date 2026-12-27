@@ -51,6 +51,26 @@ test("syntax-like text inside a regex, interpolated template, string and nested 
   assert.ok(m.code.startsWith(prefix + "\n"));
   assert.match(m.code, /export const P/);
 });
+test("a slash after postfix or prefix ! is resolved from context", () => {
+  for (const line of [
+    "const r = f(a! / 2) / 3;",
+    "const ok = !/[(]/.test(s);",
+  ]) {
+    const m = compile(line + "\nprotocol P {maxBytes 4; frame H {x:u8}}");
+    assert.deepEqual(m.diagnostics, []);
+    assert.ok(m.code.startsWith(line + "\n"));
+    assert.match(m.code, /export const P/);
+  }
+  const action =
+    "grammar G { rule A -> boolean { case n:Identifier { return !/[{]/.test(n) } } }";
+  assert.deepEqual(compile(action).diagnostics, []);
+});
+test("a rule without a return type is rejected at its body", () => {
+  const source =
+    "grammar G {\nrule A ->\n{ case { return 1 } }\n}";
+  const [d] = compile(source).diagnostics;
+  assert.deepEqual([d?.code, d?.line, d?.column], ["PR1000", 3, 1]);
+});
 test("nullable-prefix recursion and non-progressing repeats are rejected", () => {
   const bad =
     "grammar G { rule Empty -> number { case {return 0} } rule X -> number { case Empty X {return 1} } }";

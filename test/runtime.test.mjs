@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { Effect } from "effect";
-import { frame } from "../src/runtime.js";
+import { Cursor, frame } from "../src/runtime.js";
 const codec = (endian) =>
   frame(
     {
@@ -39,6 +39,14 @@ test("decoded byte fields are copied from the input buffer", () => {
   const decoded = Effect.runSync(codec("big").decode(input));
   input[2] = 0;
   assert.deepEqual([...decoded.data], [9, 11]);
+});
+
+test("the lexer reads an astral character as one token at UTF-16 offsets", () => {
+  const cursor = new Cursor("😀x");
+  assert.ok(cursor.sees(["=😀"]));
+  assert.equal(Effect.runSync(cursor.take("=😀")), "😀");
+  assert.equal(cursor.at, 2);
+  assert.equal(cursor.word, "x");
 });
 
 test("u32 agrees with DataView across both byte orders and rejects overflow", () => {

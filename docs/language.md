@@ -85,7 +85,7 @@ The synchronous lowerer uses only its input. It preserves line endings and line 
 | `parsevibe fuzz FILE --replay TOKEN` | Replay a single-target module |
 | `parsevibe prompt` | Print the installed skill |
 
-Run from a Node 24+ ESM project root. Pass source paths inside the project. Import the emitted `.parse.js` path from ordinary TypeScript. The build enables strict NodeNext checking and experimental builtins. It temporarily creates sibling `.parse.vibe` files for native module resolution and removes them after compilation. An existing file at that path causes an error so user-authored sources are protected.
+Run from an ESM project root with Node 26.15.1 or newer. Pass source paths inside the project. Import the emitted `.parse.js` path from ordinary TypeScript. The build enables strict NodeNext checking and experimental builtins. It temporarily creates sibling `.parse.vibe` files for native module resolution and removes them after compilation. An existing file at that path causes an error so user-authored sources are protected.
 
 ## Fuzz targets
 
