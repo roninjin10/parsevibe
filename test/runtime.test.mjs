@@ -41,6 +41,19 @@ test("decoded byte fields are copied from the input buffer", () => {
   assert.deepEqual([...decoded.data], [9, 11]);
 });
 
+test("frame decoding accepts maxBytes and rejects oversized input", () => {
+  const exact = Uint8Array.of(0, 3, 1, 2, 3, 9);
+  assert.deepEqual(Effect.runSync(codec("big").decode(exact)), {
+    length: 3,
+    data: Uint8Array.of(1, 2, 3),
+  });
+  assert.equal(
+    Effect.runSync(Effect.flip(codec("big").decode(Uint8Array.of(...exact, 0))))
+      ._tag,
+    "BoundsExceeded",
+  );
+});
+
 test("the lexer reads an astral character as one token at UTF-16 offsets", () => {
   const cursor = new Cursor("😀x");
   assert.ok(cursor.sees(["=😀"]));
