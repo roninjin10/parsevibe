@@ -36,5 +36,8 @@
     "typescript": "6.0.3",
     "vibelang": "0.0.16",
     "vibelang-runtime": "0.0.16"
+  },
+  "devDependencies": {
+    "z3-solver": "5.5.0"
   }
 }
