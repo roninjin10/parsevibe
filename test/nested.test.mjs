@@ -95,18 +95,28 @@ async function verify(cases) {
     "utf8",
   );
   const { Z3 } = await init();
-  // Keep each SMT-LIB input small enough for the WebAssembly string bridge.
-  for (let start = 0; start < cases.length; start += 24) {
-    const batch = cases.slice(start, start + 24);
-    const queries = batch.map(({ widths, budget, result }) => {
+  // Tree depth and branching change the number of steps per query. Bound
+  // the UTF-8 input itself so the WASM bridge never truncates a later query.
+  const maxBytes = 8 * 1024;
+  for (let start = 0; start < cases.length;) {
+    let input = model + "\n";
+    let remaining = maxBytes - Buffer.byteLength(input);
+    const batch = [];
+    while (start < cases.length) {
+      const { widths, budget, result } = cases[start];
       const end = widths.reduce((s, w) => `(step ${s} ${w} ${budget})`, "(fits 0)");
-      return `(push) (assert (= ${end} ${result})) (check-sat) (pop)`;
-    });
+      const query = `(push) (assert (= ${end} ${result})) (check-sat) (pop)\n`;
+      const size = Buffer.byteLength(query);
+      if (size > remaining) break;
+      batch.push(cases[start++]);
+      input += query;
+      remaining -= size;
+    }
+    assert.ok(batch.length, `model and one query exceed ${maxBytes} bytes at seed ${cases[start]?.seed}`);
     const config = Z3.mk_config();
     const ctx = Z3.mk_context(config);
     Z3.del_config(config);
     try {
-      const input = [model, ...queries, ""].join("\n");
       const output = await Z3.eval_smtlib2_string(ctx, input);
       const error = Z3.get_error_code(ctx);
       if (error) throw new Error(Z3.get_error_msg(ctx, error));
