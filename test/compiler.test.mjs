@@ -79,3 +79,28 @@ test("nullable-prefix recursion and non-progressing repeats are rejected", () =>
     "grammar G { rule X -> number { case E* {return 1} } rule E -> number { case {return 0} } }";
   assert.equal(compile(repeat).diagnostics[0].code, "PR1007");
 });
+
+test("source diagnostics and copied spans use ECMAScript line terminators", () => {
+  for (const newline of ["\u2028", "\u2029", "\r\n", "\n", "\r"]) {
+    const bad = ["// heading", "grammar G {", "  maxDepth -1", "}"].join(newline);
+    const [d] = compile(bad).diagnostics;
+    assert.deepEqual([d?.code, d?.line, d?.column], ["PR1005", 3, 12]);
+
+    const source = [
+      "// heading",
+      "protocol Wire {",
+      "  maxBytes 4; frame F {x:u8}",
+      "}",
+      "fuzz value = 123;",
+    ].join(newline);
+    const result = compile(source);
+    assert.deepEqual(result.diagnostics, []);
+    const lines = result.code.split(newline);
+    assert.equal(lines.length, 5);
+    assert.equal(lines[4], "export const value = 123;");
+    const span = result.segments.find((s) => s.source.line === 5);
+    assert.equal(span?.source.column, 5);
+    assert.equal(span?.lowered.line, 5);
+    assert.equal(span?.lowered.column, 13);
+  }
+});

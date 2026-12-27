@@ -71,7 +71,12 @@ export function lex(source) {
     }
     while (counted < start) {
       const c = source[counted++];
-      if (c === "\n" || (c === "\r" && source[counted] !== "\n")) {
+      if (
+        c === "\n" ||
+        c === "\u2028" ||
+        c === "\u2029" ||
+        (c === "\r" && source[counted] !== "\n")
+      ) {
         line++;
         bol = counted;
       }
@@ -165,8 +170,10 @@ export function render(source, edits) {
       chunks.push(replacement);
       outColumn += replacement.length;
     }
-    for (const part of original.split(/(\r\n|\n|\r)/)) {
-      if (part === "\r\n" || part === "\n" || part === "\r") {
+    // Captured separators occupy the odd slots, including a single slot for CRLF.
+    const parts = original.split(/(\r\n|[\r\n\u2028\u2029])/);
+    for (const [i, part] of parts.entries()) {
+      if (i % 2 === 1) {
         chunks.push(part);
         line++;
         column = outColumn = 1;

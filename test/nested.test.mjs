@@ -89,14 +89,27 @@ function check(seed, cases) {
   }
 }
 
+// z3-solver 5.5.0 passes a temporary ccall string to a background thread.
+// Keep the NUL-terminated UTF-8 buffer alive until that thread has finished.
+async function evaluate(em, ctx, input) {
+  const bytes = Buffer.from(input + "\0", "utf8");
+  const ptr = em._malloc(bytes.length);
+  assert.ok(ptr, "could not allocate the SMT-LIB input");
+  try {
+    em.HEAPU8.set(bytes, ptr);
+    return await em.async_call(em._async_Z3_eval_smtlib2_string, ctx, ptr);
+  } finally {
+    em._free(ptr);
+  }
+}
+
 async function verify(cases) {
   const model = readFileSync(
     new URL("../verify/cursor.smt2", import.meta.url),
     "utf8",
   );
-  const { Z3 } = await init();
-  // Tree depth and branching change the number of steps per query. Bound
-  // the UTF-8 input itself so the WASM bridge never truncates a later query.
+  const { Z3, em } = await init();
+  // Bound each batch independently of tree depth and branching.
   const maxBytes = 8 * 1024;
   for (let start = 0; start < cases.length;) {
     let input = model + "\n";
@@ -117,7 +130,7 @@ async function verify(cases) {
     const ctx = Z3.mk_context(config);
     Z3.del_config(config);
     try {
-      const output = await Z3.eval_smtlib2_string(ctx, input);
+      const output = await evaluate(em, ctx, input);
       const error = Z3.get_error_code(ctx);
       if (error) throw new Error(Z3.get_error_msg(ctx, error));
       const lines = output.trim().split(/\r?\n/);
