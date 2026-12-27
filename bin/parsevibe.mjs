@@ -55,7 +55,12 @@ function compile(mods, emit) {
     const run = spawnSync(
       bin,
       ["-p", config, "--pretty", "false", ...(emit ? [] : ["--noEmit"])],
-      { encoding: "utf8" },
+      {
+        encoding: "utf8",
+        // Keep the compiler's working path aligned with the absolute paths in
+        // tsconfig when the shell entered the project through a symlink.
+        env: { ...process.env, PWD: process.cwd() },
+      },
     );
     if (run.error) throw run.error;
     const output = (run.stdout + run.stderr).replace(

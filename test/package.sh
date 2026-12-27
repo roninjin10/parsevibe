@@ -3,8 +3,10 @@ set -euo pipefail
 root=$(pwd)
 scratch=$(mktemp -d)
 trap 'rm -rf "$scratch"' EXIT
-archive=$(npm pack --silent --pack-destination "$scratch")
-cd "$scratch"
+mkdir "$scratch/consumer"
+ln -s consumer "$scratch/linked"
+archive=$(npm pack --silent --pack-destination "$scratch/consumer")
+cd "$scratch/linked"
 printf '{"private":true,"type":"module"}\n' > package.json
 npm install --no-audit --no-fund "./$archive"
 cp node_modules/parsevibe/examples/*.parse .

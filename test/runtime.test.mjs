@@ -40,3 +40,30 @@ test("decoded byte fields are copied from the input buffer", () => {
   input[2] = 0;
   assert.deepEqual([...decoded.data], [9, 11]);
 });
+
+test("u32 agrees with DataView across both byte orders and rejects overflow", () => {
+  const values = [0, 1, 0x7fffffff, 0x80000000, 0xffffffff];
+  let seed = 0x13579bdf;
+  for (let i = 0; i < 256; i++) {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    values.push(seed);
+  }
+  for (const endian of ["big", "little"]) {
+    const word = frame(
+      { endian, maxBytes: 4, frames: { Word: [{ kind: "u32", key: "n" }] } },
+      "Word",
+    );
+    const bytes = new Uint8Array(4);
+    const view = new DataView(bytes.buffer);
+    for (const n of values) {
+      view.setUint32(0, n, endian === "little");
+      assert.deepEqual(Effect.runSync(word.encode({ n })), bytes);
+      assert.deepEqual(Effect.runSync(word.decode(bytes)), { n });
+    }
+    for (const n of [-1, 0x100000000])
+      assert.equal(
+        Effect.runSync(Effect.flip(word.encode({ n })))._tag,
+        "RefinementFailed",
+      );
+  }
+});
