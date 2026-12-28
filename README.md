@@ -75,7 +75,7 @@ shrunk input     50 56 49 42 01 00    (1 shrink)
 replay           Falsified, execution 1, same signature and input
 ```
 
-A finding exits with status 1. Pass the emitted token with `--replay TOKEN` to reproduce it. The regression test launches a fresh CLI process for replay. [Fixture](test/fixtures/label-length.parse) · [Recorded reports](docs/evidence/verification.txt)
+A finding exits with status 1. Pass the emitted token with `--replay TOKEN` to reproduce it. For modules with multiple targets, use `--target NAME --replay TOKEN` with the target name from the report. Use `--target NAME` alone to run just that target. The regression test launches a fresh CLI process for replay. [Fixture](test/fixtures/label-length.parse) · [Recorded reports](docs/evidence/verification.txt)
 
 ## Examples
 

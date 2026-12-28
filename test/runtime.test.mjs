@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { Effect } from "effect";
-import { Cursor, frame } from "../src/runtime.js";
+import { Cursor, frame, parseText } from "../src/runtime.js";
 const codec = (endian) =>
   frame(
     {
@@ -34,6 +34,40 @@ for (const endian of ["big", "little"])
       );
   });
 
+test("payload length is checked against the integer already written", () => {
+  let reads = 0;
+  const value = {
+    get length() {
+      return ++reads;
+    },
+    data: Uint8Array.of(7, 8),
+  };
+  assert.deepEqual(Effect.runSync(Effect.flip(codec("big").encode(value))), {
+    _tag: "RefinementFailed",
+    offset: 2,
+    detail: "data",
+  });
+  assert.equal(reads, 1);
+});
+
+test("a refinement cannot widen the physical integer range", () => {
+  const word = frame(
+    {
+      endian: "big",
+      maxBytes: 1,
+      frames: { Word: [{ kind: "u8", key: "n", range: [-1, 300] }] },
+    },
+    "Word",
+  );
+  assert.deepEqual(Effect.runSync(word.encode({ n: 255 })), Uint8Array.of(255));
+  for (const n of [-1, 256])
+    assert.deepEqual(Effect.runSync(Effect.flip(word.encode({ n }))), {
+      _tag: "RefinementFailed",
+      offset: 0,
+      detail: "n",
+    });
+});
+
 test("decoded byte fields are copied from the input buffer", () => {
   const input = Uint8Array.of(0, 2, 9, 11, 22);
   const decoded = Effect.runSync(codec("big").decode(input));
@@ -52,6 +86,29 @@ test("frame decoding accepts maxBytes and rejects oversized input", () => {
       ._tag,
     "BoundsExceeded",
   );
+});
+
+test("discarded cursor effects leave input unread", () => {
+  const program = parseText("x", (cursor) => {
+    cursor.take("Identifier");
+    return Effect.succeed(0);
+  });
+  assert.deepEqual(Effect.runSync(Effect.flip(program)), {
+    _tag: "TrailingBytes",
+    offset: 0,
+    detail: "end of text",
+  });
+});
+
+test("integer matching and offsets are determined at execution", () => {
+  const cursor = new Cursor("x 9007199254740992");
+  const integer = cursor.integer();
+  assert.equal(Effect.runSync(cursor.take("Identifier")), "x");
+  assert.deepEqual(Effect.runSync(Effect.flip(integer)), {
+    _tag: "BoundsExceeded",
+    offset: 2,
+    detail: "safe integer",
+  });
 });
 
 test("the lexer reads an astral character as one token at UTF-16 offsets", () => {

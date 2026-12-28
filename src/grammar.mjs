@@ -122,12 +122,20 @@ function analyzeRules(rules, names) {
           reject(c.token, "PR1007", "Ambiguous lookahead " + key);
       }
       for (const key of c.keys) seen.add(key);
-      for (const p of c.parts)
-        if (p.many) {
-          if (!p.terminal && nullable.has(p.atom.text))
-            reject(p.atom, "PR1007", "Cannot repeat a nullable rule");
-          p.keys = [...starts(p)];
-        }
+      for (const [i, p] of c.parts.entries()) {
+        if (!p.many) continue;
+        if (!p.terminal && nullable.has(p.atom.text))
+          reject(p.atom, "PR1007", "Cannot repeat a nullable rule");
+        p.keys = [...starts(p)];
+        const next = c.parts[i + 1];
+        if (!next || optional(next)) continue;
+        // A literal can cover one token of a class, but never the whole class.
+        const consumed = (key) =>
+          p.keys.includes(key) ||
+          (key.startsWith("=") && p.keys.some((k) => intersects(k, key)));
+        if ([...starts(next)].every(consumed))
+          reject(next.atom, "PR1007", "Repetition consumes required lookahead");
+      }
     }
   }
   return Object.fromEntries([...graph].map(([id, refs]) => [id, [...refs]]));

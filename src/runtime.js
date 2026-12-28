@@ -74,6 +74,7 @@ export function frame(spec, name) {
   function write(type, value, bytes) {
     return Effect.gen(function* () {
       const start = bytes.length;
+      const integers = Object.create(null);
       if (!value || typeof value !== "object")
         return yield* fail("RefinementFailed", start, type);
       for (const field of spec.frames[type]) {
@@ -86,7 +87,7 @@ export function frame(spec, name) {
         }
         if (
           kind === "bytes" &&
-          (!(n instanceof Uint8Array) || n.length !== value[field.ref])
+          (!(n instanceof Uint8Array) || n.length !== integers[field.ref])
         ) {
           return yield* fail("RefinementFailed", at, key);
         }
@@ -104,9 +105,15 @@ export function frame(spec, name) {
         } else if (kind === "sum8") {
           bytes.push(byteSum(bytes, start, at));
         } else {
-          const [min, max] = field.range ?? [0, 256 ** size - 1];
-          if (!Number.isInteger(n) || n < min || n > max)
+          const { range } = field;
+          if (
+            !Number.isInteger(n) ||
+            n < 0 ||
+            n >= 256 ** size ||
+            (range && (n < range[0] || n > range[1]))
+          )
             return yield* fail("RefinementFailed", at, key);
+          integers[key] = n;
           for (let i = 0; i < size; i++)
             bytes.push((n >>> (8 * (little ? i : size - i - 1))) & 255);
         }
@@ -162,23 +169,27 @@ export class Cursor {
     return keys.includes(this.kind) || keys.includes("=" + this.word);
   }
   take(key) {
-    if (!this.sees([key]))
-      return fail(
-        this.kind === "end" ? "TruncatedInput" : "UnexpectedToken",
-        this.at,
-        key,
-      );
-    const word = this.word;
-    this.advance();
-    return Effect.succeed(word);
+    return Effect.suspend(() => {
+      if (!this.sees([key]))
+        return fail(
+          this.kind === "end" ? "TruncatedInput" : "UnexpectedToken",
+          this.at,
+          key,
+        );
+      const word = this.word;
+      this.advance();
+      return Effect.succeed(word);
+    });
   }
   integer() {
-    const at = this.at;
-    return Effect.flatMap(this.take("Integer"), (word) => {
-      const n = Number(word);
-      return Number.isSafeInteger(n)
-        ? Effect.succeed(n)
-        : fail("BoundsExceeded", at, "safe integer");
+    return Effect.suspend(() => {
+      const at = this.at;
+      return Effect.flatMap(this.take("Integer"), (word) => {
+        const n = Number(word);
+        return Number.isSafeInteger(n)
+          ? Effect.succeed(n)
+          : fail("BoundsExceeded", at, "safe integer");
+      });
     });
   }
 }

@@ -80,6 +80,15 @@ test("a rule without a return type is rejected at its body", () => {
   const [d] = compile(source).diagnostics;
   assert.deepEqual([d?.code, d?.line, d?.column], ["PR1000", 3, 1]);
 });
+test("greedy repetition must leave reachable required lookahead", () => {
+  const production = (parts) =>
+    compile(`grammar G { rule A -> number { case ${parts} { return 1 } } }`);
+  for (const parts of ["xs:Integer* last:Integer", 'Identifier* "end"'])
+    assert.equal(production(parts).diagnostics[0]?.code, "PR1007", parts);
+  for (const parts of ['xs:Integer* "," last:Integer', '"skip"* Identifier'])
+    assert.deepEqual(production(parts).diagnostics, [], parts);
+});
+
 test("nullable-prefix recursion and non-progressing repeats are rejected", () => {
   const bad =
     "grammar G { rule Empty -> number { case {return 0} } rule X -> number { case Empty X {return 1} } }";

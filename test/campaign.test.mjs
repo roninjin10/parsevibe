@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { Effect, Result } from "effect";
 import { spawnSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { analyze } from "../src/lower.mjs";
 import { Wire } from "../dist/examples/wire-frame.parse.js";
 import { Config } from "../dist/examples/nested-expr.parse.js";
 import {
@@ -169,6 +171,30 @@ test("Experimental.Fuzz searches arbitrary buffers and checks 20,000 valid frame
     assert.equal(r.stats.executions, 20000);
     assert.deepEqual(r.findings, []);
     console.log(JSON.stringify(r));
+  }
+});
+
+test("a second fuzz target can be selected and replayed in a fresh process", () => {
+  const source = readFileSync("test/fixtures/label-length.parse", "utf8");
+  const [name] = analyze({ source }).targets;
+  const dir = mkdtempSync("test/replay-");
+  const file = dir + "/multi.parse";
+  try {
+    writeFileSync(file, source + `\nfuzz second = ${name};\n`);
+    const select = ["--target", "second"];
+    const reports = campaign(file, [...select, "--executions", "100000"], 1);
+    assert.deepEqual(reports.map((r) => r.target), ["second"]);
+    assert.equal(reports[0].result, "Falsified");
+    const [finding] = reports[0].findings;
+    const replay = campaign(file, [...select, "--replay", finding.replay], 1);
+    assert.deepEqual(replay.map((r) => r.target), ["second"]);
+    assert.equal(replay[0].result, "Falsified");
+    assert.equal(replay[0].stats.stoppedBy, "Replay");
+    assert.equal(replay[0].findings[0].signature, finding.signature);
+    assert.deepEqual(replay[0].findings[0].input, finding.input);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+    rmSync("dist/" + dir, { recursive: true, force: true });
   }
 });
 

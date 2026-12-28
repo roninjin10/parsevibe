@@ -6,7 +6,7 @@ import { spawnSync } from "node:child_process";
 import { analyze } from "../src/lower.mjs";
 
 const usage =
-  "parsevibe lower FILE | check FILE... | build FILE... | inspect FILE | fuzz FILE [--executions N] [--seed N] [--replay TOKEN] | prompt";
+  "parsevibe lower FILE | check FILE... | build FILE... | inspect FILE | fuzz FILE [--target NAME] [--executions N] [--seed N] [--replay TOKEN] | prompt";
 const read = (path) => fs.readFileSync(path, "utf8");
 
 function sourceColumn(mod, line, column) {
@@ -93,15 +93,19 @@ function compile(mods, emit) {
   }
 }
 
-async function fuzz(mod, options) {
+async function fuzz(mod, { target, ...options }) {
   const Fuzz = await import("vibelang-runtime/experimental/Fuzz");
   const { Effect } = await import("effect");
   const built = await import(pathToFileURL(resolve("dist", mod.path + ".js")));
   if (!mod.targets.length)
     throw Error("Declare a fuzz target with { input, property }");
-  if (options.replay && mod.targets.length !== 1)
-    throw Error("Replay requires one target per module");
-  for (const name of mod.targets) {
+  const targets = mod.targets.filter(
+    (name) => target === undefined || name === target,
+  );
+  if (!targets.length) throw Error("Unknown fuzz target " + target);
+  if (options.replay && targets.length !== 1)
+    throw Error("Replay requires one target. Specify --target NAME");
+  for (const name of targets) {
     const { input, property } = built[name];
     const report = await Effect.runPromise(Fuzz.run(input, property, options));
     const findings = (report.findings ?? []).map((f) => ({
@@ -142,13 +146,13 @@ async function main([command, ...args]) {
     if (arg.startsWith("--")) {
       if (
         command !== "fuzz" ||
-        !["--executions", "--seed", "--replay"].includes(arg) ||
+        !["--executions", "--seed", "--replay", "--target"].includes(arg) ||
         !args[i + 1]
       )
         throw Error(usage);
       const value = args[++i],
         key = arg.slice(2);
-      if (key === "replay") options.replay = value;
+      if (key === "replay" || key === "target") options[key] = value;
       else {
         if (
           !/^\d+$/.test(value) ||
