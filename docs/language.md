@@ -19,7 +19,7 @@ Each frame produces a codec accessible as `Packet.Body` or `Packet.Prefix`. Both
 | --- | --- | --- |
 | `magic 0x4a 0x53` | One per literal | Constant, omitted from the record |
 | `name: u8/u16/u32` | 1, 2 or 4 | Unsigned integer, big-endian by default |
-| `name: u8 where 1..3` | 1 | Integer in the inclusive range; refinements also apply to u16 and u32 |
+| `name: u8 where 1..3` | 1 | Inclusive range with decimal integer bounds, also available for u16 and u32 |
 | `name: bytes[n]` | Exactly n | An owned Uint8Array; n must be an earlier integer in this frame |
 | `name: FrameName` | Referenced layout | Nested record; forward references are supported |
 | `name: sum8` | 1 | Low eight bits of the sum since this frame began; computed and omitted from the record |

@@ -2,6 +2,15 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { lower } from "../src/lower.mjs";
 const compile = (source) => lower({ fileName: "test.parse", source });
+test("integer refinements must consume the entire upper bound", () => {
+  const refine = (range) =>
+    compile("protocol P { maxBytes 8; frame F { x:u8 where " + range + "; } }");
+  for (const range of ["1..3", "1 .. 3", "0..255"])
+    assert.deepEqual(refine(range).diagnostics, []);
+  for (const range of ["1 .. 3.5", "1..3.5", "1 .. 3.", "1 .. 3.0e1"])
+    assert.equal(refine(range).diagnostics[0]?.code, "PR1000", range);
+});
+
 test("preserves ordinary Vibe, comments, strings, CRLF and copied spans", () => {
   const source = [
     'const grammar = "protocol X {";',

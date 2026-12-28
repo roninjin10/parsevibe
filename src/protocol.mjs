@@ -45,7 +45,14 @@ function readFrame(r) {
           range = /^(\d+)\s*\.\.\s*(\d+)\b/.exec(r.source.slice(start.start));
         if (!range)
           reject(start, "PR1000", "Expected inclusive integer range lo..hi");
-        while (r.token.start < start.start + range[0].length) r.next();
+        // The scanner can combine dots with adjacent digits in compact ranges.
+        // Never consume a numeric token past the matched integer (e.g. 3.5).
+        const end = start.start + range[0].length;
+        while (r.token.start < end) {
+          const token = r.next();
+          if (token.end > end)
+            reject(token, "PR1000", "Expected inclusive integer range lo..hi");
+        }
         field.range = range.slice(1).map(Number);
         if (
           field.range[0] > field.range[1] ||
