@@ -107,6 +107,6 @@ The token example accepts exactly `Bearer header.claims.signature`. The decoded 
 ## Tested diagnostic
 
 <!-- smithers:examples -->
-- The grammar checker detects indirect left recursion. The compiler reports `PR1001`. [Test](../test/docs.test.mjs#L25)
+- The grammar checker detects indirect left recursion. The compiler reports `PR1001`. [Test](https://github.com/roninjin10/parsevibe/blob/main/test/docs.test.mjs#L25)
 <!-- tests 9e6f19b8051309463f32ed4e62ab1c225b10d1cb1d6e4ef79b54ff2244aa3779 -->
 <!-- /smithers:examples -->
