@@ -25,6 +25,7 @@
     "SKILL.md"
   ],
   "scripts": {
+    "bench": "node bench/lower.mjs",
     "check": "node bin/parsevibe.mjs check examples/*.parse",
     "build": "node bin/parsevibe.mjs build examples/*.parse",
     "test": "node --test test/*.test.mjs",

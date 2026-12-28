@@ -1,4 +1,4 @@
-import ts from "typescript";
+import { ts } from "./typescript.cjs";
 
 const K = ts.SyntaxKind;
 export class SyntaxDiagnostic extends Error {
