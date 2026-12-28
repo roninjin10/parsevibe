@@ -103,3 +103,10 @@ Binary decoding observes each matched magic byte, successful numeric refinement 
 ## Bearer profile
 
 The token example accepts exactly `Bearer header.claims.signature`. The decoded header is `{"alg":"HS256","typ":"JWT"}`. Claims are canonical UTF-8 JSON with exactly `sub` and `exp`, in that order. Subjects have 1–64 ASCII identifier characters including hyphen and underscore. Expiry is a safe integer from 1 to 253402300799, strictly greater than the supplied time. Signature encoding must be canonical Base64URL for exactly 32 bytes. The 4,096-character input cap applies before splitting or decoding. Cryptographic verification belongs to the caller; pass the original signed segments to a trusted verifier before using the claims for authorization.
+
+## Tested diagnostic
+
+<!-- smithers:examples -->
+- The grammar checker detects indirect left recursion. The compiler reports `PR1001`. [Test](../test/docs.test.mjs#L25)
+<!-- tests 9e6f19b8051309463f32ed4e62ab1c225b10d1cb1d6e4ef79b54ff2244aa3779 -->
+<!-- /smithers:examples -->

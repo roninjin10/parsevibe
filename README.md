@@ -88,3 +88,12 @@ A finding exits with status 1. Pass the emitted token with `--replay TOKEN` to r
 The bearer codec handles syntax and expiry. Signature verification with the original signing input and the trusted issuer's key is a separate step before authorizing a request. The frame checksum detects corruption and carries no authentication guarantee.
 
 [Language reference](docs/language.md) · [Agent skill](SKILL.md) · [Verification and CI](docs/evidence/README.md)
+
+## Tested diagnostic
+
+<!-- smithers:examples -->
+- The grammar checker detects indirect left recursion. The compiler reports `PR1001`. [Test](test/docs.test.mjs#L25)
+<!-- tests 9e6f19b8051309463f32ed4e62ab1c225b10d1cb1d6e4ef79b54ff2244aa3779 -->
+<!-- /smithers:examples -->
+
+[Refresh this example](https://github.com/smithersai/action/blob/95e3ad4ecaf677af14df86ef0fbb9805ea0f3a03/docs/README.md) after changing the test.

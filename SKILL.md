@@ -15,3 +15,10 @@ Start with the closest parser in `examples/`. Use a Node 26.15.1 ESM project and
 6. Run `parsevibe build file.parse` and import the generated `.parse.js` from TypeScript. From this checkout, `npm test` runs compiler, stack and fuzz proofs and `npm run test:package` checks an installed tarball.
 
 Read the [language reference](docs/language.md) for production syntax and diagnostics. The [evidence](https://github.com/roninjin10/parsevibe/blob/main/docs/evidence/README.md) records the positive and negative verification cases.
+
+## Tested diagnostic
+
+<!-- smithers:examples -->
+- The grammar checker detects indirect left recursion. The compiler reports `PR1001`. [Test](test/docs.test.mjs#L25)
+<!-- tests 9e6f19b8051309463f32ed4e62ab1c225b10d1cb1d6e4ef79b54ff2244aa3779 -->
+<!-- /smithers:examples -->
