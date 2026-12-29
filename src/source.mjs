@@ -25,6 +25,7 @@ export function lex(source) {
     bol = 0,
     counted = 0;
   let previous = "",
+    member = false,
     regexStarts;
   function isRegex(start) {
     // TypeScript resolves division versus a regex from the enclosing statement.
@@ -62,9 +63,9 @@ export function lex(source) {
     else if (kind === K.CloseBraceToken) braces--;
     else if (
       (kind === K.SlashToken || kind === K.SlashEqualsToken) &&
-      (/^(?:|=|return|throw|case|=>|\(|\[|\{|,|:|;|&&|\|\||\?)$/.test(
-        previous,
-      ) ||
+      (/^(?:|=|=>|\(|\[|\{|,|:|;|&&|\|\||\?)$/.test(previous) ||
+        // `o.return / 2` and `o?.return / 2` divide; only the keyword starts a regex.
+        (!member && /^(?:return|throw|case)$/.test(previous)) ||
         isRegex(start))
     ) {
       kind = scanner.reScanSlashToken();
@@ -92,6 +93,8 @@ export function lex(source) {
       template: templates.length > 0,
     });
     if (kind === K.EndOfFileToken) return tokens;
+    // Trivia is skipped, so comments between the dot and the name are harmless.
+    member = previous === "." || previous === "?.";
     previous = text;
   }
 }
