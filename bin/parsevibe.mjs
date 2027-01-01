@@ -3,7 +3,7 @@ import fs from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { spawnSync } from "node:child_process";
-import { analyze } from "../src/lower.mjs";
+import { analyze } from "parsevibe/lower";
 
 const usage =
   "parsevibe lower FILE | check FILE... | build FILE... | inspect FILE | fuzz FILE [--target NAME] [--executions N] [--seed N] [--replay TOKEN] | prompt";

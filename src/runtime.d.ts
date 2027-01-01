@@ -1,4 +1,7 @@
 import type { Effect } from "effect";
+import type { Layout } from "./layout.js";
+export type { Layout } from "./layout.js";
+
 export type ParseErrorTag =
   | "TruncatedInput"
   | "InvalidMagic"
@@ -20,18 +23,6 @@ export function issue(
 export interface Codec<T> {
   decode(bytes: Uint8Array): Effect.Effect<T, ParseError>;
   encode(value: T): Effect.Effect<Uint8Array, ParseError>;
-}
-interface Field {
-  readonly kind: "magic" | "u8" | "u16" | "u32" | "bytes" | "sum8" | "frame";
-  readonly key?: string;
-  readonly ref?: string;
-  readonly bytes?: readonly number[];
-  readonly range?: readonly [number, number];
-}
-export interface Layout {
-  readonly endian: "big" | "little";
-  readonly maxBytes: number;
-  readonly frames: Readonly<Record<string, readonly Field[]>>;
 }
 /** @throws {never} */
 export function frame<T>(spec: Layout, name: string): Codec<T>;

@@ -1,7 +1,28 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { lower } from "../src/lower.mjs";
+import { analyze, lower } from "parsevibe/lower";
 const compile = (source) => lower({ fileName: "test.parse", source });
+
+test("analyze adds layout offsets, rule calls and targets to lower's output", () => {
+  const source = [
+    "protocol Packet { maxBytes 256; frame Body { n: u8; data: bytes[n]; check: sum8 } }",
+    "grammar G { rule A -> number { case b:B {return b} } rule B -> number { case n:Integer {return n} } }",
+    "fuzz octets = { input: Schema.Int, property: (n: number) => n === n }",
+  ].join("\n");
+  const { protocols, grammars, targets, ...output } = analyze({ source });
+  assert.deepEqual(output.diagnostics, []);
+  assert.deepEqual(output, compile(source));
+  assert.deepEqual(protocols[0].frames.Body, [
+    { offset: 0, key: "n", kind: "u8" },
+    { offset: 1, key: "data", kind: "bytes", ref: "n" },
+    { offset: "1 + n", key: "check", kind: "sum8" },
+  ]);
+  assert.deepEqual(grammars, [
+    { name: "G", entry: "A", maxDepth: null, graph: { A: ["B"], B: [] } },
+  ]);
+  assert.deepEqual(targets, ["octets"]);
+});
+
 test("integer refinements must consume the entire upper bound", () => {
   const refine = (range) =>
     compile("protocol P { maxBytes 8; frame F { x:u8 where " + range + "; } }");

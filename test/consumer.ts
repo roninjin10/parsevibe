@@ -1,4 +1,5 @@
 import { Effect } from "effect";
+import { analyze } from "parsevibe/lower";
 import type { ParseError } from "parsevibe/runtime";
 import { Wire } from "../dist/examples/wire-frame.parse.js";
 import { Config, type Node } from "../dist/examples/nested-expr.parse.js";
@@ -8,6 +9,19 @@ import {
   type Token,
   type Subject,
 } from "../dist/examples/auth-token.parse.js";
+
+export function inspect(source: string) {
+  const result = analyze({ fileName: "sample.parse", source });
+  if (result.diagnostics.length) return result.diagnostics;
+  const offsets: (number | string)[] = result.protocols.flatMap(({ frames }) =>
+    Object.values(frames).flat().map((field) => field.offset),
+  );
+  const calls: (readonly string[])[] = result.grammars.map(
+    ({ graph, entry }) => graph[entry],
+  );
+  const targets: readonly string[] = result.targets;
+  return { offsets, calls, targets };
+}
 
 const bytes: Effect.Effect<Uint8Array, ParseError> = Wire.Header.encode({
   version: 1,

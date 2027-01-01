@@ -75,6 +75,19 @@ const { code, diagnostics, segments } = lower({ fileName: "tree.parse", source }
 
 The synchronous lowerer uses only its input. It preserves line endings and line count, including CRLF, CR, LF and the Unicode line and paragraph separators (U+2028 and U+2029). Each segment has `source` and `lowered` spans with a one-based line and column and a UTF-16 length. This implements the proposed VIP-84 lowering contract. VibeLang 0.0.16 uses the ParseVibe CLI to perform project compilation. [VIP-84 proposal](https://github.com/smithersai/vibelang/blob/vibe/docs/design/vips/0084-project-file-types.md)
 
+Use `analyze` to get the same output plus the `protocols`, `grammars` and `targets` shown by `parsevibe inspect`. Check `diagnostics` first because a syntax error stops analysis and can leave those lists incomplete.
+
+```ts
+import { analyze } from "parsevibe/lower"
+
+const result = analyze({
+  source: "protocol Packet { maxBytes 256; frame Body { n: u8; data: bytes[n]; check: sum8 } }"
+})
+if (result.diagnostics.length) throw new Error(result.diagnostics[0].message)
+console.log(result.protocols[0].frames.Body.map(field => field.offset))
+// [0, 1, "1 + n"]
+```
+
 | Command | Result |
 | --- | --- |
 | `parsevibe lower FILE` | Lowered Vibe on stdout |

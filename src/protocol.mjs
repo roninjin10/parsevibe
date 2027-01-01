@@ -115,10 +115,12 @@ export function protocol(r, start, name) {
   const dependencyOrder = checkCycles(edges, names, "Recursive wire layout");
   const ns = "$pv_" + name.text,
     layout = ns + "_layout";
-  const spec = Object.fromEntries(
-    [...frames].map(([id, fields]) => [id, fields.map(({ token, ...f }) => f)]),
-  );
-  const entries = Object.entries(spec).map(
+  // Emit codecs and inspection metadata from the same token-free fields.
+  const spec = [...frames].map(([id, fields]) => [
+    id,
+    fields.map(({ token, ...field }) => field),
+  ]);
+  const entries = spec.map(
     ([id, fields]) => "[" + quote(id) + "]:" + quote(fields),
   );
   let code =
@@ -134,7 +136,7 @@ export function protocol(r, start, name) {
     entries.join(",") +
     "}} as const; ";
   const codecNames = [];
-  for (const [id, fields] of frames) {
+  for (const [id, fields] of spec) {
     const members = fields
       .filter((f) => f.key && f.kind !== "sum8")
       .map(
@@ -186,12 +188,12 @@ export function protocol(r, start, name) {
       frames.get(id).reduce((n, f) => n + width(f), 0),
     );
   const layouts = Object.fromEntries(
-    [...frames].map(([id, fields]) => {
+    spec.map(([id, fields]) => {
       let numeric = 0,
         dynamic = [];
       return [
         id,
-        fields.map(({ token, ...f }) => {
+        fields.map((f) => {
           const offset = dynamic.length
             ? [numeric, ...dynamic].join(" + ")
             : numeric;
